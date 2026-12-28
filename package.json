@@ -1,0 +1,45 @@
+{
+  "name": "waypoint",
+  "productName": "Waypoint",
+  "version": "1.0.0",
+  "description": "Milestone study tracker for macOS with Google Drive sync",
+  "author": "projectcompleter",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "dist": "electron-builder --mac --publish never"
+  },
+  "build": {
+    "appId": "com.projectcompleter.waypoint",
+    "files": [
+      "main.js",
+      "preload.js",
+      "drive.js",
+      "sync.js",
+      "app/**"
+    ],
+    "afterPack": "scripts/adhoc-sign.js",
+    "mac": {
+      "category": "public.app-category.education",
+      "icon": "build/icon.png",
+      "identity": null,
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ]
+    },
+    "dmg": {
+      "artifactName": "Waypoint.dmg"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}

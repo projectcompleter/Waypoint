@@ -1,0 +1,35 @@
+name: Build Mac installer
+on:
+  push:
+    branches: [main, mac-app]
+    paths-ignore: ["README.md"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - name: Check the signature
+        run: codesign --verify --deep --strict dist/mac-universal/Waypoint.app
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(node -p "require('./package.json').version")"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/Waypoint.dmg --clobber
+          else
+            gh release create "$tag" dist/Waypoint.dmg --target "$GITHUB_SHA" --title "Waypoint $tag" \
+              --notes "Download Waypoint.dmg, open it, and drag Waypoint to Applications. See the README for the first-launch step."
+          fi
