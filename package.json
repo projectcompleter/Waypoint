@@ -1,0 +1,11 @@
+{
+  "name": "waypoint",
+  "version": "2.0.0",
+  "description": "Milestone study tracker for any browser, with Google Drive sync",
+  "author": "projectcompleter",
+  "private": true,
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node --test test/*.test.js"
+  }
+}
